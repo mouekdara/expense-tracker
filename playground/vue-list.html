@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue Intro — Transaction List</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18"></script>
+</head>
+<body class="bg-neutral-100 text-neutral-900">
+  <div id="app" class="mx-auto max-w-xl p-5">
+    <ul>
+      <li v-for="tx in transactions" :key="tx.id" class="mb-2 flex justify-between gap-3 border-2 border-black bg-white px-4 py-3">
+        <span class="flex-1 font-semibold">{{ tx.note }}</span>
+        <span class="text-neutral-600">{{ tx.category }}</span>
+        <span class="font-bold" :class="tx.type === 'income' ? 'text-green-700' : 'text-red-600'">{{ formatMoney(tx.amountCents) }}</span>
+      </li>
+    </ul>
+    <button class="border-2 border-black px-3 py-1" @click="addCoffee">Add coffee</button>
+  </div>
+
+  <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script>
+    const { createApp, ref } = Vue;
+
+    createApp({
+      setup() {
+        const transactions = ref([
+          { id: 1, note: "Salary", category: "Income", type: "income", amountCents: 30000 },
+          { id: 2, note: "Lunch", category: "Food", type: "expense", amountCents: 450 },
+          { id: 3, note: "Bus", category: "Transport", type: "expense", amountCents: 150 },
+        ]);
+
+        function formatMoney(cents) {
+          return "$" + (cents / 100).toFixed(2);
+        }
+
+        function addCoffee() {
+          const coffee = { id: Date.now(), note: "Coffee", category: "Food", type: "expense", amountCents: 250 };
+          transactions.value = [...transactions.value, coffee];
+        }
+
+        return { transactions, formatMoney, addCoffee };
+      },
+    }).mount("#app");
+  </script>
+</body>
+</html>

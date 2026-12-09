@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue Intro — Counter</title>
+</head>
+<body>
+  <div id="app">
+    <button @click="count = count + 1">Clicked {{ count }} times</button>
+    <button @click="count = 0">Reset</button>
+    <p v-if="count >= 5">That is a lot of clicks!</p>
+  </div>
+
+  <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script>
+    const { createApp, ref } = Vue;
+
+    createApp({
+      setup() {
+        const count = ref(0);
+        return { count };
+      },
+    }).mount("#app");
+  </script>
+</body>
+</html>

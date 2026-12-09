@@ -17,7 +17,6 @@ const emit = defineEmits(["delete"]);
       :key="tx.id" 
       :transaction="tx" 
       @delete="(id) => emit('delete', id)" />
-    
     </ul>
   </section>
 </template>

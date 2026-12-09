@@ -31,8 +31,6 @@ function submit() {
   category.value = "Food";
 }
 
-
-
 </script>
 
 <template>

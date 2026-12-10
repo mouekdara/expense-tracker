@@ -15,6 +15,6 @@ const emit = defineEmits(["delete"]);
     <span class="font-bold" :class="transaction.type === 'income' ? 'text-green-700' : 'text-red-600'">
       {{ transaction.type === "income" ? "+" : "-" }}{{ formatMoney(transaction.amountCents) }}
     </span>
-    <button class="border-2 border-black bg-neutral-900 px-3 py-1 text-white" type="button" @click="emit('delete', transaction.id)">Delete</button>
+    <button class="border-2 border-black px-3 py-1 text-sm hover:bg-gray-200" type="button" @click="emit('delete', transaction.id)">Delete</button>
   </li>
 </template>

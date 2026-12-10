@@ -1,59 +1,41 @@
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import SummaryCards from "./components/SummaryCards.vue";
-import TransactionList from "./components/TransactionList.vue";
-import AddExpenseForm from "./components/AddExpenseForm.vue";
-import { removeTransaction, summarize, addTransaction } from "./utils/transactions.js";
-
-const transactions = ref([]);
-const loadError = ref("");
-
-const summary = computed(() => summarize(transactions.value));
-
-async function loadTransactions() {
-    const res = await fetch("/transactions.json");
-    console.log("loadTransactions result:", res);
-    if (!res.ok)
-    { throw new Error("Could not load transactions.(status: " + res.status + ")");
-  }
-  return await res.json();
-} 
-
-onMounted(async () => {
-  try {
-    transactions.value = await loadTransactions();
-  } catch (error) {
-    loadError.value = error.message;
-  }
-});
-  
-
-
-function handleAdd(data) {
-  const tx = {
-    id: Date.now(),
-    note: data.note,
-    category: data.category,
-    type: "expense",
-    amountCents: data.amountCents,
-  };
-  transactions.value = addTransaction(transactions.value, tx);
-}
-
-function handleDelete(id){
-  transactions.value = removeTransaction(transactions.value, id);
-}
+const links =[
+  {to: "/", label: "Dashboard"},
+  {to: "/transactions", label: "Transactions"},
+  {to: "/transactions/new", label: "+ Add"},
+  {to: "/login", label: "Login"}
+]
 </script>
 
 <template>
-  <header class="bg-neutral-900 p-5 text-white">
-    <h1 class="mb-1 text-2xl font-bold">Expense Tracker</h1>
-    <p>Track where your money goes</p>
-  </header>
-  <main class="mx-auto max-w-3xl p-5">
-    <p v-if="loadError" class="text-red-600">{{ loadError }}</p>
-    <SummaryCards :summary="summary" />
-    <TransactionList :transactions="transactions" @delete="handleDelete" />
-    <AddExpenseForm @add="handleAdd" />
-  </main>
+  <div class="flex min-h-dvh flex-col bg-amber-50 text-neutral-900">
+    <header class="border-b-4 border-black bg-neutral-900 text-white">
+      <div class="mx-auto flex max-w-3xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <RouterLink to="/" class="flex items-center gap-3">
+          <span
+            class="grid size-11 shrink-0 place-items-center border-2 border-black bg-yellow-300 text-2xl font-bold text-black shadow-[3px_3px_0_#fff]"
+            aria-hidden="true">$</span>
+          <span>
+            <span class="block text-xl leading-tight font-bold">Expense Tracker</span>
+            <span class="block text-sm text-neutral-400">Track where your money goes</span>
+          </span>
+        </RouterLink>
+
+        <nav aria-label="Main" class="flex flex-wrap gap-2">
+          <RouterLink v-for="link in links" :key="link.to" :to="link.to"
+            class="border-2 border-transparent px-3 py-1.5 text-sm font-semibold hover:border-white aria-[current=page]:border-black aria-[current=page]:bg-yellow-300 aria-[current=page]:text-black">
+            {{ link.label }}
+          </RouterLink>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-3xl flex-1 p-5">
+      <RouterView />
+    </main>
+
+    <footer class="border-t-2 border-black px-5 py-4 text-center text-sm text-neutral-600">
+      Expense Tracker &middot; amounts are stored in whole cents
+    </footer>
+  </div>
 </template>

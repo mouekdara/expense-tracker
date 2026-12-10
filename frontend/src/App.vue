@@ -1,19 +1,32 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import SummaryCards from "./components/SummaryCards.vue";
 import TransactionList from "./components/TransactionList.vue";
 import AddExpenseForm from "./components/AddExpenseForm.vue";
 import { removeTransaction, summarize, addTransaction } from "./utils/transactions.js";
 
-const transactions = ref([
-  { id: 1, note: "Salary", category: "Income", type: "income", amountCents: 30000 },
-  { id: 2, note: "Lunch", category: "Food", type: "expense", amountCents: 450 },
-  { id: 3, note: "Bus", category: "Transport", type: "expense", amountCents: 150 },
-  { id: 4, note: "Notebook", category: "Study", type: "expense", amountCents: 300 },
-]);
+const transactions = ref([]);
+const loadError = ref("");
 
 const summary = computed(() => summarize(transactions.value));
 
+async function loadTransactions() {
+    const res = await fetch("/transactions.json");
+    console.log("loadTransactions result:", res);
+    if (!res.ok)
+    { throw new Error("Could not load transactions.(status: " + res.status + ")");
+  }
+  return await res.json();
+} 
+
+onMounted(async () => {
+  try {
+    transactions.value = await loadTransactions();
+  } catch (error) {
+    loadError.value = error.message;
+  }
+});
+  
 
 
 function handleAdd(data) {

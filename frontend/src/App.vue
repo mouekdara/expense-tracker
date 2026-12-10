@@ -51,6 +51,7 @@ function handleDelete(id){
     <p>Track where your money goes</p>
   </header>
   <main class="mx-auto max-w-3xl p-5">
+    <p v-if="loadError" class="text-red-600">{{ loadError }}</p>
     <SummaryCards :summary="summary" />
     <TransactionList :transactions="transactions" @delete="handleDelete" />
     <AddExpenseForm @add="handleAdd" />

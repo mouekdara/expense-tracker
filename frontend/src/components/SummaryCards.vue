@@ -20,6 +20,5 @@ defineProps({
       <p class="mb-2 text-neutral-600">Expenses</p>
       <p class="text-2xl font-bold text-red-600">{{ formatMoney(summary.expensesCents) }}</p>
     </div>
-    <p v-if="loadError" class="text-red-600">{{ loadError }}</p>
   </section>
 </template>

@@ -5,6 +5,7 @@ const links =[
   {to: "/transactions/new", label: "+ Add"},
   {to: "/login", label: "Login"}
 ]
+
 </script>
 
 <template>

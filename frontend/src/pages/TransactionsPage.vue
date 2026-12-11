@@ -3,27 +3,43 @@ import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import CategoryFilter from "../components/CategoryFilter.vue";
 import TransactionList from "../components/TransactionList.vue";
-import { filterByCategory } from "../utils/transactions.js";
+import { useTransactionsStore } from "@/stores/transactions.js";
 
+const store = useTransactionsStore();
 const route = useRoute();
 const router = useRouter();
-
-const transactions = ref([]);
-onMounted(async () => {
-  transactions.value = await loadTransactions();
-});
-defineProps({
-  transactions: { type: Array, required: true },
-});
-const selected = computed(() => route.query.category || "All");
-const categories = computed(() => [...new Set(transactions.value.map((tx) => tx.category))]);
-const visible = computed(() =>
-  selected.value === "All" ? transactions.value : filterByCategory(transactions.value, selected.value),
+const search = ref("");
+const selectedType = ref("All");
+const loading = ref(true);
+const loadError = ref("");
+const selectedCategory = computed(() =>
+  typeof route.query.category === "string" ? route.query.category : "All",
 );
+const categories = computed(() => [...new Set(store.items.map((tx) => tx.category))]);
+const visible = computed(() => {
+  const searchTerm = search.value.trim().toLowerCase();
+  return store.items.filter((tx) => {
+    const matchesCategory =
+      selectedCategory.value === "All" || tx.category === selectedCategory.value;
+    const matchesType = selectedType.value === "All" || tx.type === selectedType.value;
+    const matchesSearch = tx.note.toLowerCase().includes(searchTerm);
+    return matchesCategory && matchesType && matchesSearch;
+  });
+});
 
 function changeCategory(category) {
-  router.push({ query: category === "All" ? {} : { category: category } });
+  router.push({ query: category === "All" ? {} : { category } });
 }
+
+onMounted(async () => {
+  try {
+    await store.load();
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : "Could not load transactions.";
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
 
 
@@ -39,30 +55,29 @@ function changeCategory(category) {
     <div class="mb-4 flex flex-col gap-3 sm:flex-row">
       <div class="flex flex-1 flex-col gap-1">
         <label for="search" class="font-semibold">Search</label>
-        <input id="search" type="search" placeholder="Search by note"
+        <input id="search" v-model="search" type="search" placeholder="Search by note"
           class="border-2 border-black bg-white p-2" />
       </div>
 
       <div class="flex flex-col gap-1">
         <label for="type" class="font-semibold">Type</label>
-        <select id="type" class="border-2 border-black bg-white p-2">
-          <option>All</option>
-          <option>Income</option>
-          <option>Expense</option>
+        <select id="type" v-model="selectedType" class="border-2 border-black bg-white p-2">
+          <option value="All">All</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
         </select>
       </div>
-
       <div class="flex flex-col gap-1">
         <label for="category" class="font-semibold">Category</label>
-        <select id="category" class="border-2 border-black bg-white p-2">
-          <option>All</option>
-          <option>Food</option>
-          <option>Transport</option>
-          <option>Study</option>
-          <option>Other</option>
-        </select>
+      <CategoryFilter
+        :categories="categories"
+        :selected="selectedCategory"
+        @change="changeCategory"
+      />
       </div>
     </div>
-    <transaction-list :transactions="visible" />
+    <p v-if="loading">Loading transactions...</p>
+    <p v-else-if="loadError" class="text-red-700">{{ loadError }}</p>
+    <TransactionList v-else @delete="store.remove" :transactions="visible" />
   </section>
 </template>

@@ -1,5 +1,36 @@
-# Vue 3 + Vite
+# Expense Tracker
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+A client-side expense tracker built with Vue 3, Vue Router, Pinia, Vite, and Tailwind CSS v4. It includes a dashboard, a searchable and filterable transaction list, transaction entry, and a demo login flow.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## Requirements
+
+- Node.js 20.19+ or 22.12+
+- pnpm
+
+## Getting started
+
+From this directory, install dependencies and start the development server:
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Vite prints the local URL when the server starts.
+
+## Available scripts
+
+```sh
+pnpm dev      # Start the development server
+pnpm build    # Create a production build in dist/
+pnpm preview  # Preview the production build locally
+```
+
+## Features and data
+
+- The dashboard summarizes transactions and balances.
+- The transaction page supports searching by note and filtering by type and category.
+- The add-transaction form accepts amounts in dollars and stores them as whole cents.
+- `public/transactions.json` provides the initial transaction data.
+- Login is a client-side demo only: any valid email can be used, and the password is not authenticated. The email and display name are stored in browser local storage.
+- There is no backend. Transaction additions and removals are held in memory and reset when the page is reloaded.

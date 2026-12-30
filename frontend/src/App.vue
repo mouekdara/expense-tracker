@@ -1,11 +1,23 @@
 <script setup>
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import InfomactionUser from "@/components/InfomactionUser.vue";
+import { currentUser, logout } from "@/utils/auth.js";
+
+const router = useRouter();
+const showUserInfo = ref(false);
+
 const links =[
   {to: "/", label: "Dashboard"},
   {to: "/transactions", label: "Transactions"},
   {to: "/transactions/new", label: "+ Add"},
-  {to: "/login", label: "Login"}
 ]
 
+function handleLogout() {
+  showUserInfo.value = false;
+  logout();
+  router.replace({ name: "login" });
+}
 </script>
 
 <template>
@@ -22,11 +34,19 @@ const links =[
           </span>
         </RouterLink>
 
-        <nav aria-label="Main" class="flex flex-wrap gap-2">
+        <nav v-if="currentUser" aria-label="Main" class="flex flex-wrap gap-2">
           <RouterLink v-for="link in links" :key="link.to" :to="link.to"
             class="border-2 border-transparent px-3 py-1.5 text-sm font-semibold hover:border-white aria-[current=page]:border-black aria-[current=page]:bg-yellow-300 aria-[current=page]:text-black">
             {{ link.label }}
           </RouterLink>
+          <div class="relative">
+            <button type="button"
+              class="border-2 border-transparent px-3 py-1.5 text-sm font-semibold hover:border-white"
+              :aria-expanded="showUserInfo" @click="showUserInfo = !showUserInfo">
+              {{ currentUser.name }}
+            </button>
+            <InfomactionUser v-if="showUserInfo" :user="currentUser" @logout="handleLogout" />
+          </div>
         </nav>
       </div>
     </header>

@@ -10,7 +10,6 @@ export const useTransactionsStore =
 
     async function load() {
       if (loaded) return;
-
       const res = await fetch("/transactions.json");
       if (!res.ok) {
         throw new Error("Could not load transactions (status " + res.status + ")");

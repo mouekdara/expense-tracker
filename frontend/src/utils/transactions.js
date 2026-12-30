@@ -1,3 +1,4 @@
+
 export function totalCents(list) {
   return list.reduce((sum, tx) => sum + tx.amountCents, 0);
 }

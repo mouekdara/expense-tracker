@@ -2,8 +2,6 @@
 import { onMounted } from "vue";
 import SummaryCards from "@/components/SummaryCards.vue";
 import TransactionList from "@/components/TransactionList.vue";
-import AddExpenseForm from "@/components/AddExpenseForm.vue";
-import { summarize } from "@/utils/transactions.js";
 import { useTransactionsStore } from "@/stores/transactions.js";
 
 const store = useTransactionsStore();
